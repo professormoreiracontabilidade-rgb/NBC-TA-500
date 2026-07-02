@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz NBC TA 500 - Professor Moreira</title>
+<style>
+  :root{
+    --azul:#0b3d91;
+    --azul2:#1565c0;
+    --azulClaro:#e8f2ff;
+    --rosa:#ffe8f1;
+    --verde:#1b8f3a;
+    --vermelho:#c62828;
+    --amarelo:#fff3cd;
+    --cinza:#f5f7fb;
+    --texto:#172033;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial, Helvetica, sans-serif;background:linear-gradient(180deg,#dbeafe,#ffffff);color:var(--texto);}
+  .app{max-width:520px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 30px rgba(0,0,0,.15);position:relative;overflow:hidden;}
+  header{background:linear-gradient(135deg,var(--azul),#08275f);color:#fff;padding:18px 16px;text-align:center;border-bottom:5px solid #ffcc00;}
+  header h1{font-size:21px;margin:0 0 5px;font-weight:900;letter-spacing:.3px;text-transform:uppercase;}
+  header p{margin:0;font-size:14px;font-weight:700;opacity:.95;}
+  .screen{display:none;padding:18px 14px 92px;min-height:calc(100vh - 82px);}
+  .screen.active{display:block;animation:fade .25s ease-in-out;}
+  @keyframes fade{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:#fff;border:2px solid #d7e3f8;border-radius:18px;padding:18px;box-shadow:0 8px 18px rgba(11,61,145,.10);}
+  .start-title{font-size:26px;line-height:1.08;text-align:center;color:var(--azul);font-weight:900;margin:8px 0 12px;text-transform:uppercase;}
+  .subtitle{text-align:center;font-size:16px;font-weight:700;margin-bottom:16px;}
+  label{display:block;font-weight:900;margin:12px 0 6px;color:#0b2f72;}
+  input{width:100%;font-size:18px;padding:14px;border:2px solid #b8c8e8;border-radius:14px;outline:none;}
+  input:focus{border-color:var(--azul2);box-shadow:0 0 0 4px #dcecff;}
+  .btn{border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.12);}
+  .btn-primary{background:linear-gradient(135deg,var(--azul2),var(--azul));color:#fff;width:100%;margin-top:16px;}
+  .btn-secondary{background:#eef4ff;color:#0b3d91;border:2px solid #aac3ee;}
+  .btn-danger{background:#ffecec;color:#a40000;border:2px solid #f1b0b0;}
+  .warning{display:none;margin-top:12px;background:#fff3cd;color:#664d03;border:1px solid #ffda6a;border-radius:12px;padding:10px;font-weight:700;text-align:center;}
+  .progress-wrap{position:sticky;top:0;background:#fff;padding:10px 0 12px;z-index:5;border-bottom:1px solid #edf2fb;margin:-18px -14px 14px;padding-left:14px;padding-right:14px;}
+  .progress-info{display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#0b3d91;font-size:14px;margin-bottom:8px;}
+  .bar{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#1565c0,#00a6ff);width:0%;transition:.25s;}
+  .score-box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px;}
+  .score-item{border-radius:14px;padding:10px 6px;text-align:center;font-weight:900;font-size:14px;background:#f3f7ff;border:1px solid #d9e7ff;}
+  .score-item span{display:block;font-size:21px;margin-top:3px;color:#0b3d91;}
+  .q-badge{display:inline-block;background:#ffcc00;color:#09275f;font-weight:900;padding:7px 12px;border-radius:999px;margin-bottom:10px;}
+  .question{background:var(--azulClaro);border-left:6px solid var(--azul2);border-radius:16px;padding:14px;font-size:18px;line-height:1.42;font-weight:700;margin-bottom:14px;}
+  .options{display:grid;gap:10px;}
+  .option{width:100%;text-align:left;background:#fff;border:2px solid #dbe5f6;border-radius:15px;padding:13px 12px;font-size:17px;font-weight:800;line-height:1.35;cursor:pointer;transition:.15s;}
+  .option:hover{transform:translateY(-1px);border-color:#8ab7ff;}
+  .option.selected.correct{background:#e8f8ed;border-color:var(--verde);color:#0c6324;}
+  .option.selected.wrong{background:#ffebee;border-color:var(--vermelho);color:#9b111e;}
+  .option.disabled{pointer-events:none;opacity:.9;}
+  .feedback{display:none;margin-top:14px;border-radius:16px;padding:12px;font-weight:900;text-align:center;font-size:18px;}
+  .feedback.ok{display:block;background:#e8f8ed;color:#0c6324;border:2px solid #85d69a;}
+  .feedback.no{display:block;background:#ffebee;color:#9b111e;border:2px solid #ef9a9a;}
+  .explain-card{background:var(--rosa);border:2px solid #ffc1d8;border-radius:18px;padding:16px;font-size:17px;line-height:1.48;}
+  .explain-card h2{margin:0 0 10px;color:#9c124d;font-size:22px;text-transform:uppercase;}
+  .resumo{background:#eef7ff;border:2px dashed #0b69c7;border-radius:16px;padding:13px;margin-top:14px;font-size:15.8px;line-height:1.45;}
+  .resumo strong{color:#0b3d91;}
+  .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:#fff;border-top:2px solid #d7e3f8;padding:10px;display:flex;gap:8px;z-index:20;box-shadow:0 -5px 18px rgba(0,0,0,.08);}
+  .nav .btn{flex:1;font-size:14px;padding:12px 8px;}
+  .hidden{display:none!important;}
+  .final{ text-align:center; }
+  .final h2{font-size:28px;color:var(--azul);margin:8px 0;text-transform:uppercase;}
+  .big-score{font-size:54px;font-weight:900;color:var(--azul);margin:12px 0;}
+  .pill{display:inline-block;padding:8px 12px;border-radius:999px;background:#eef4ff;border:1px solid #b9d2ff;font-weight:900;margin:4px;}
+  .watermark{text-align:center;margin-top:16px;font-weight:900;color:#0b3d91;font-size:13px;}
+  @media print{.nav,.start-title input,button{display:none}.screen{display:block;page-break-after:always}.app{box-shadow:none;max-width:none}.progress-wrap{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz NBC TA 500 – Evidência de Auditoria</p>
+  </header>
+
+  <main id="start" class="screen active">
+    <div class="card">
+      <div class="start-title">Quiz Bloqueado</div>
+      <div class="subtitle">Procedimentos de Auditoria<br>Inspeção • Observação • Recálculo • Reexecução • Analíticos • Indagação • Confirmação Externa</div>
+      <label for="nome">Nome do aluno</label>
+      <input id="nome" placeholder="Digite seu nome completo" autocomplete="name">
+      <label for="whats">WhatsApp</label>
+      <input id="whats" placeholder="Digite seu WhatsApp" inputmode="tel">
+      <button class="btn btn-primary" onclick="startQuiz()">INICIAR QUIZ</button>
+      <div id="warn" class="warning">Preencha Nome e WhatsApp para liberar o quiz.</div>
+      <div class="resumo">
+        <strong>Como funciona:</strong><br>
+        1. A questão aparece em uma tela.<br>
+        2. Após responder, aparece a explicação na tela seguinte.<br>
+        3. O escore parcial fica visível durante todo o quiz.
+      </div>
+      <div class="watermark">Professor Moreira • CFC na Palma da Mão</div>
+    </div>
+  </main>
+
+  <main id="quiz" class="screen">
+    <div class="progress-wrap">
+      <div class="progress-info"><span id="stepText">Questão 1/20</span><span id="percentText">0%</span></div>
+      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      <div class="score-box">
+        <div class="score-item">Acertos<span id="rightCount">0</span></div>
+        <div class="score-item">Erros<span id="wrongCount">0</span></div>
+        <div class="score-item">Nota<span id="scoreNow">0%</span></div>
+      </div>
+    </div>
+    <div class="q-badge" id="qBadge">Questão 01</div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div id="feedback" class="feedback"></div>
+  </main>
+
+  <main id="explain" class="screen">
+    <div class="progress-wrap">
+      <div class="progress-info"><span id="stepText2">Explicação 1/20</span><span id="percentText2">0%</span></div>
+      <div class="bar"><div id="barFill2" class="bar-fill"></div></div>
+      <div class="score-box">
+        <div class="score-item">Acertos<span id="rightCount2">0</span></div>
+        <div class="score-item">Erros<span id="wrongCount2">0</span></div>
+        <div class="score-item">Nota<span id="scoreNow2">0%</span></div>
+      </div>
+    </div>
+    <div class="explain-card">
+      <h2 id="expTitle">Explicação</h2>
+      <div id="expText"></div>
+    </div>
+    <div class="resumo">
+      <strong>NBC TA 500 estabelece diversos procedimentos de auditoria:</strong><br>
+      Inspeção → examina documentos.<br>
+      Observação → acompanha um procedimento sendo executado.<br>
+      Recálculo → verifica cálculos matemáticos.<br>
+      Reexecução → executa novamente um procedimento.<br>
+      Procedimentos analíticos → compara informações.<br>
+      Indagação → faz perguntas.<br>
+      Confirmação externa → obtém informação diretamente de terceiros independentes.
+    </div>
+  </main>
+
+  <main id="final" class="screen">
+    <div class="card final">
+      <h2>Resultado Final</h2>
+      <div id="studentName" class="pill"></div>
+      <div id="studentWhats" class="pill"></div>
+      <div class="big-score" id="finalScore">0%</div>
+      <p id="finalText" style="font-size:20px;font-weight:900"></p>
+      <div class="score-box">
+        <div class="score-item">Acertos<span id="finalRight">0</span></div>
+        <div class="score-item">Erros<span id="finalWrong">0</span></div>
+        <div class="score-item">Total<span>20</span></div>
+      </div>
+      <div class="resumo" style="text-align:left">
+        <strong>Macete Professor Moreira:</strong><br>
+        Olhou documentos? Inspeção.<br>
+        Assistiu alguém fazendo? Observação.<br>
+        Refez contas? Recálculo.<br>
+        Refez o controle inteiro? Reexecução.<br>
+        Comparou números? Procedimentos analíticos.<br>
+        Fez perguntas? Indagação.<br>
+        Pediu resposta de terceiro? Confirmação externa.
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav hidden" id="nav">
+    <button class="btn btn-secondary" onclick="prevScreen()">VOLTAR</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextScreen()">AVANÇAR</button>
+    <button class="btn btn-danger" onclick="restartQuiz()">REINICIAR</button>
+  </nav>
+</div>
+
+<script>
+const questions = [
+{q:'Joaquim foi consultado por uma firma de auditoria. Ao analisar o Balanço Patrimonial de um cliente, constatou-se valor substancial de Fornecedores no Passivo em todos os meses, mas não foi encontrado contrato que comprovasse a relação. Para confirmar tal relação, o procedimento mais adequado é:',opts:['Observação.','Recálculo.','Análise Recombinante.','Confirmação Externa.'],ans:3,exp:'Como não há contrato interno, a melhor evidência é obtida diretamente com o fornecedor, que é terceiro independente. Portanto, o procedimento adequado é Confirmação Externa.'},
+{q:'Durante a auditoria de uma indústria, o auditor acompanhou presencialmente a contagem física dos estoques realizada pelos funcionários da empresa.',opts:['Inspeção.','Observação.','Recálculo.','Confirmação Externa.'],ans:1,exp:'O auditor acompanhou um procedimento sendo executado. Isso caracteriza Observação. Exemplo clássico: acompanhar inventário físico.'},
+{q:'O auditor conferiu se a depreciação anual das máquinas havia sido corretamente calculada pela administração, efetuando novamente todos os cálculos.',opts:['Recálculo.','Reexecução.','Observação.','Indagação.'],ans:0,exp:'Quando o auditor refaz cálculos matemáticos, como depreciação, juros ou encargos, o procedimento é Recálculo.'},
+{q:'Ao avaliar os controles internos sobre aprovação de pagamentos, o auditor repetiu integralmente o procedimento realizado pelo setor financeiro.',opts:['Recálculo.','Observação.','Reexecução.','Inspeção.'],ans:2,exp:'O auditor executou novamente um controle interno. Isso é Reexecução, e não apenas recálculo.'},
+{q:'O auditor comparou a margem bruta dos últimos cinco exercícios e verificou redução significativa no exercício corrente, investigando as causas da variação.',opts:['Procedimentos Analíticos.','Recálculo.','Inspeção.','Observação.'],ans:0,exp:'A comparação de margens, índices, tendências e relações entre períodos caracteriza Procedimentos Analíticos.'},
+{q:'O auditor solicitou explicações ao gerente financeiro acerca do expressivo aumento das despesas administrativas registrado no exercício.',opts:['Observação.','Indagação.','Recálculo.','Inspeção.'],ans:1,exp:'Quando o auditor obtém informações por meio de perguntas à administração ou a empregados, realiza Indagação.'},
+{q:'O auditor solicitou notas fiscais de aquisição, conhecimentos de transporte e comprovantes de recebimento para verificar a legitimidade das operações registradas.',opts:['Observação.','Recálculo.','Inspeção.','Procedimentos Analíticos.'],ans:2,exp:'O exame de documentos, registros ou ativos tangíveis é Inspeção.'},
+{q:'O auditor refez integralmente a conciliação bancária elaborada pelo departamento financeiro para verificar se o procedimento havia sido executado corretamente.',opts:['Recálculo.','Reexecução.','Observação.','Indagação.'],ans:1,exp:'Refazer todo o procedimento de conciliação caracteriza Reexecução. Recálculo seria apenas conferir contas matemáticas.'},
+{q:'Ao analisar despesas com energia elétrica, o auditor comparou o aumento de 80% com o crescimento do volume de produção e concluiu que a variação era compatível.',opts:['Procedimentos Analíticos.','Inspeção.','Observação.','Reexecução.'],ans:0,exp:'Comparar dados financeiros com dados operacionais, como despesa de energia e produção, é Procedimento Analítico.'},
+{q:'O auditor solicitou ao gerente de compras esclarecimentos acerca da ausência de documentos relacionados a determinado fornecedor.',opts:['Confirmação Externa.','Indagação.','Observação.','Inspeção.'],ans:1,exp:'Solicitar esclarecimentos ao gerente é fazer perguntas. Portanto, trata-se de Indagação.'},
+{q:'Uma empresa apresentava elevado saldo de empréstimos bancários. O auditor encaminhou correspondência diretamente aos bancos solicitando a confirmação dos saldos.',opts:['Procedimentos Analíticos.','Confirmação Externa.','Indagação.','Inspeção.'],ans:1,exp:'A evidência obtida diretamente junto aos bancos é Confirmação Externa.'},
+{q:'O auditor acompanhou o inventário físico dos estoques. Depois, selecionou itens e conferiu as quantidades registradas nas fichas de estoque com documentos existentes.',opts:['Observação e Inspeção.','Inspeção e Observação.','Reexecução e Recálculo.','Observação e Procedimentos Analíticos.'],ans:0,exp:'Primeiro houve acompanhamento da contagem: Observação. Depois houve exame de registros e documentos: Inspeção.'},
+{q:'O auditor encaminhou cartas aos principais clientes solicitando a confirmação dos saldos registrados na conta Clientes.',opts:['Inspeção.','Observação.','Confirmação Externa.','Indagação.'],ans:2,exp:'Clientes são terceiros independentes. Carta para confirmar saldo é Confirmação Externa.'},
+{q:'Na auditoria da folha de pagamento, o auditor recalculou os encargos sociais incidentes sobre os salários dos empregados.',opts:['Reexecução.','Recálculo.','Observação.','Procedimentos Analíticos.'],ans:1,exp:'Conferir matematicamente os encargos sociais é Recálculo.'},
+{q:'O auditor acompanhou um funcionário realizando a aprovação de pedidos e, posteriormente, repetiu esse procedimento para verificar o funcionamento do controle.',opts:['Observação e Reexecução.','Reexecução e Observação.','Observação e Recálculo.','Inspeção e Reexecução.'],ans:0,exp:'Acompanhar alguém fazendo é Observação. Repetir o procedimento é Reexecução.'},
+{q:'Na análise das despesas operacionais, o auditor verificou que as despesas administrativas cresceram 35%, enquanto a receita aumentou apenas 5%.',opts:['Inspeção.','Procedimentos Analíticos.','Observação.','Indagação.'],ans:1,exp:'A comparação entre variações de despesas e receita é Procedimento Analítico.'},
+{q:'Ao auditar o Imobilizado, o auditor solicitou ao responsável pelo patrimônio esclarecimentos sobre a aquisição de uma máquina de valor elevado.',opts:['Indagação.','Inspeção.','Confirmação Externa.','Procedimentos Analíticos.'],ans:0,exp:'Solicitar esclarecimentos ao responsável interno é Indagação.'},
+{q:'O auditor comparou o índice de giro dos estoques com anos anteriores e com a média do setor. Em seguida, acompanhou a contagem física realizada pela entidade.',opts:['Observação e Inspeção.','Procedimentos Analíticos e Observação.','Inspeção e Reexecução.','Procedimentos Analíticos e Recálculo.'],ans:1,exp:'Comparar índices é Procedimentos Analíticos. Acompanhar a contagem é Observação.'},
+{q:'O auditor encaminhou solicitações diretamente às instituições financeiras responsáveis por aplicações financeiras relevantes da empresa.',opts:['Indagação.','Inspeção.','Confirmação Externa.','Procedimentos Analíticos.'],ans:2,exp:'Solicitações enviadas diretamente às instituições financeiras representam Confirmação Externa.'},
+{q:'A empresa possuía controle interno para aprovação de pagamentos superiores a R$ 100.000. O auditor repetiu integralmente esse controle, usando os mesmos documentos e critérios.',opts:['Observação.','Recálculo.','Reexecução.','Inspeção.'],ans:2,exp:'Executar novamente um controle interno para verificar sua efetividade é Reexecução.'}
+];
+let idx=0, answered=false, selected=null, right=0, wrong=0, history=[];
+function $(id){return document.getElementById(id)}
+function show(id){['start','quiz','explain','final'].forEach(s=>$(s).classList.remove('active'));$(id).classList.add('active')}
+function startQuiz(){
+  const nome=$('nome').value.trim(), whats=$('whats').value.trim();
+  if(!nome || !whats){$('warn').style.display='block';return;}
+  $('warn').style.display='none'; $('nav').classList.remove('hidden'); idx=0; right=0; wrong=0; history=[]; renderQuestion(); show('quiz');
+}
+function updateBars(){
+ const done=right+wrong; const pct=Math.round(done/questions.length*100); const nota=done?Math.round(right/done*100):0;
+ ['barFill','barFill2'].forEach(id=>$(id).style.width=pct+'%');
+ ['percentText','percentText2'].forEach(id=>$(id).textContent=pct+'% concluído');
+ ['rightCount','rightCount2'].forEach(id=>$(id).textContent=right);
+ ['wrongCount','wrongCount2'].forEach(id=>$(id).textContent=wrong);
+ ['scoreNow','scoreNow2'].forEach(id=>$(id).textContent=nota+'%');
+ $('stepText').textContent='Questão '+(idx+1)+'/20'; $('stepText2').textContent='Explicação '+(idx+1)+'/20';
+}
+function renderQuestion(){
+ answered=false; selected=null; updateBars();
+ const q=questions[idx]; $('qBadge').textContent='Questão '+String(idx+1).padStart(2,'0'); $('questionText').textContent=q.q;
+ $('options').innerHTML=''; $('feedback').className='feedback'; $('feedback').textContent=''; $('nextBtn').textContent='AVANÇAR';
+ q.opts.forEach((op,i)=>{const b=document.createElement('button');b.className='option';b.innerHTML='<strong>'+String.fromCharCode(65+i)+')</strong> '+op;b.onclick=()=>answer(i,b);$('options').appendChild(b);});
+}
+function answer(i,b){
+ if(answered)return; answered=true; selected=i; const q=questions[idx]; const ok=i===q.ans;
+ if(ok) right++; else wrong++; history[idx]={selected:i, ok};
+ [...document.querySelectorAll('.option')].forEach((el,j)=>{el.classList.add('disabled'); if(j===i) el.classList.add('selected', ok?'correct':'wrong'); if(!ok && j===q.ans) el.classList.add('selected','correct');});
+ $('feedback').className='feedback '+(ok?'ok':'no'); $('feedback').textContent=ok?'✅ Correto!':'❌ Errado! A correta é a letra '+String.fromCharCode(65+q.ans)+'.'; updateBars();
+}
+function renderExplain(){
+ updateBars(); const q=questions[idx]; const h=history[idx];
+ $('expTitle').textContent='Questão '+String(idx+1).padStart(2,'0')+' — Gabarito: Letra '+String.fromCharCode(65+q.ans);
+ $('expText').innerHTML='<p><strong>Sua resposta:</strong> '+(h?String.fromCharCode(65+h.selected):'não respondida')+'</p><p><strong>Comentário:</strong> '+q.exp+'</p><p><strong>Macete:</strong> identifique a ação do auditor: olhar documento, acompanhar, refazer conta, refazer controle, comparar dados, perguntar ou confirmar com terceiro.</p>';
+ $('nextBtn').textContent=idx===questions.length-1?'RESULTADO':'PRÓXIMA';
+}
+function nextScreen(){
+ if($('start').classList.contains('active')) return;
+ if($('quiz').classList.contains('active')){ if(!answered){$('feedback').className='feedback no';$('feedback').textContent='Escolha uma alternativa antes de avançar.';return;} renderExplain(); show('explain'); return; }
+ if($('explain').classList.contains('active')){ if(idx<questions.length-1){idx++;renderQuestion();show('quiz');} else renderFinal(); return; }
+}
+function prevScreen(){
+ if($('quiz').classList.contains('active')){ if(idx>0){idx--; renderExplain(); show('explain');} return; }
+ if($('explain').classList.contains('active')){ renderQuestion(); const h=history[idx]; if(h){answer(h.selected, document.querySelectorAll('.option')[h.selected]); if(h.ok){right--} else {wrong--} updateBars();} show('quiz'); return; }
+ if($('final').classList.contains('active')){idx=questions.length-1;renderExplain();show('explain');$('nav').classList.remove('hidden');}
+}
+function renderFinal(){
+ show('final'); $('nav').classList.add('hidden'); const pct=Math.round(right/questions.length*100);
+ $('studentName').textContent='Aluno: '+$('nome').value.trim(); $('studentWhats').textContent='WhatsApp: '+$('whats').value.trim();
+ $('finalScore').textContent=pct+'%'; $('finalRight').textContent=right; $('finalWrong').textContent=wrong;
+ $('finalText').textContent = pct>=80?'Excelente! Você domina os procedimentos da NBC TA 500.': pct>=60?'Bom resultado! Revise os pares Recálculo x Reexecução e Indagação x Confirmação Externa.':'Revise o mapa mental e refaça o quiz para fixar os procedimentos.';
+}
+function restartQuiz(){ if(confirm('Deseja reiniciar o quiz?')){idx=0;right=0;wrong=0;history=[];renderQuestion();show('quiz');$('nav').classList.remove('hidden');} }
+</script>
+</body>
+</html>
